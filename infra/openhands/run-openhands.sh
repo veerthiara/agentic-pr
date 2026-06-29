@@ -36,7 +36,7 @@ if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
   exit 0
 fi
 
-if [[ "${1:-}" == "--version" || "${1:-}" == "-v" -v ]]; then
+if [[ "${1:-}" == "--version" || "${1:-}" == "-v" ]]; then
   docker info >/dev/null
   if ! docker image inspect "${IMAGE}" >/dev/null 2>&1; then
     docker build -t "${IMAGE}" -f "${SCRIPT_DIR}/Dockerfile" "${SCRIPT_DIR}" >/dev/null
