@@ -100,6 +100,15 @@ class AgentConfig:
     openhands_api_key: str = "local-llm"
     openhands_docker_image: str = "docker.openhands.dev/openhands/openhands:1.8"
     openhands_persistence_dir: Path | None = None
+    # Rev 15: Experimental OpenCode engine
+    opencode_command: str = "opencode"
+    opencode_timeout_seconds: int = 3600
+    opencode_extra_args: tuple[str, ...] = ()
+    opencode_experimental: bool = False
+    opencode_model: str = ""
+    opencode_agent: str = "build"
+    opencode_require_api_key: bool = False
+    opencode_api_key_env: str = "NVIDIA_API_KEY"
     repo_instructions: "RepoInstructions | None" = None
 
 
@@ -253,6 +262,15 @@ def load_config(path: str | Path) -> AgentConfig:
             openhands_api_key=values.get("OPENHANDS_API_KEY", "local-llm"),
             openhands_docker_image=values.get("OPENHANDS_DOCKER_IMAGE", "docker.openhands.dev/openhands/openhands:1.8"),
             openhands_persistence_dir=_resolve_path(Path(values.get("OPENHANDS_PERSISTENCE_DIR", ".openhands")), repo_path),
+            # Rev 15: Experimental OpenCode engine
+            opencode_command=values.get("OPENCODE_COMMAND", "opencode"),
+            opencode_timeout_seconds=_positive_int(values.get("OPENCODE_TIMEOUT_SECONDS", "3600"), "OPENCODE_TIMEOUT_SECONDS"),
+            opencode_extra_args=tuple(_split_args(values.get("OPENCODE_EXTRA_ARGS", ""))),
+            opencode_experimental=_bool(values.get("OPENCODE_EXPERIMENTAL", "false"), "OPENCODE_EXPERIMENTAL"),
+            opencode_model=values.get("OPENCODE_MODEL", ""),
+            opencode_agent=values.get("OPENCODE_AGENT", "build"),
+            opencode_require_api_key=_bool(values.get("OPENCODE_REQUIRE_API_KEY", "false"), "OPENCODE_REQUIRE_API_KEY"),
+            opencode_api_key_env=values.get("OPENCODE_API_KEY_ENV", "NVIDIA_API_KEY"),
         )
 
 

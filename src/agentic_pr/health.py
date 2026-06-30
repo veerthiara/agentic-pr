@@ -195,10 +195,17 @@ def get_health_summary(config: AgentConfig) -> HealthSummary:
             overall_status = "warn"
     
     engine_check = next((check for check in checks if check.name.startswith("engine")), None)
+    engine_experimental = False
+    if engine_name == "openhands":
+        engine_experimental = bool(getattr(config, "openhands_experimental", False))
+    elif engine_name == "opencode":
+        engine_experimental = bool(getattr(config, "opencode_experimental", False))
+    
     return HealthSummary(
         checks=checks,
         overall_status=overall_status,
         engine_name=engine_name,
+        engine_name,
         engine_status=engine_check.status if engine_check else None,
-        engine_experimental=bool(getattr(config, "openhands_experimental", False) and engine_name == "openhands"),
+        engine_experimental=engine_experimental,
     )

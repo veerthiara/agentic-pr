@@ -286,6 +286,8 @@ def ci_context_no_checks_comment(run_id: str) -> str:
 def display_engine_name(engine_name: str) -> str:
     if engine_name == "openhands":
         return "OpenHands"
+    if engine_name == "opencode":
+        return "OpenCode"
     return engine_name.capitalize()
 
 

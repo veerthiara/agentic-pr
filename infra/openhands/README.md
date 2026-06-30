@@ -332,3 +332,65 @@ cd infra/openhands
 ```
 
 Docker run flags must come before the image name. The script handles this correctly.
+
+## OpenCode Engine (Rev 15)
+
+The agentic-pr system now supports **OpenCode** as an experimental third coding engine alongside Aider (default) and OpenHands (experimental).
+
+### Quick Start with OpenCode
+
+```bash
+# 1. Ensure OpenCode CLI is installed
+opencode --version
+
+# 2. Configure OpenCode provider (e.g., NVIDIA, OpenRouter, OpenAI)
+# See OpenCode docs for provider setup
+
+# 3. Create config with ENGINE=opencode
+# See config/repos/agent-test-opencode.env for example
+
+# 4. Run with OpenCode engine
+make -f Makefile.openhands run-once CONFIG=config/repos/agent-test-opencode.env
+```
+
+### OpenCode Configuration
+
+```bash
+OPENCODE_COMMAND=opencode
+OPENCODE_MODEL=provider/model  # e.g., nvidia/qwen3-coder:30b or openai/gpt-4
+OPENCODE_AGENT=build
+OPENCODE_TIMEOUT_SECONDS=3600
+OPENCODE_EXTRA_ARGS=
+OPENCODE_EXPERIMENTAL=true
+OPENCODE_REQUIRE_API_KEY=false
+OPENCODE_API_KEY_ENV=NVIDIA_API_KEY
+```
+
+### Key Points
+
+- **Aider remains default** - OpenCode is experimental
+- **OpenHands remains experimental** - both experimental engines available
+- **API keys must be exported in shell** - never committed to config files
+- **OpenCode uses provider/model format** - e.g., `nvidia/qwen3-coder:30b` or `openai/gpt-4`
+- **Do not use launchd service** for OpenCode yet
+
+### Testing OpenCode
+
+```bash
+cd infra/openhands
+
+# Check doctor
+make -f Makefile.openhands doctor CONFIG=config/repos/agent-test-opencode.env
+
+# Run once
+make -f Makefile.openhands run-once CONFIG=config/repos/agent-test-opencode.env
+```
+
+### Wrapper Script
+
+The `infra/opencode/run-opencode.sh` wrapper provides a Docker-based way to run OpenCode without local installation:
+
+```bash
+cd infra/opencode
+./run-opencode.sh run --model nvidia/qwen3-coder:30b --agent build "Add tests"
+```

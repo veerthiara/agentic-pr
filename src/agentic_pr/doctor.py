@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import urllib.error
 import urllib.request
@@ -23,6 +24,8 @@ def run_doctor(config: AgentConfig, *, strict_clean: bool = True) -> list[str]:
     messages.append(f"ok: configured engine {engine.name}")
     if engine.name == "openhands":
         messages.append(f"ok: experimental engine enabled: {str(config.openhands_experimental).lower()}")
+    if engine.name == "opencode":
+        messages.append(f"ok: experimental engine enabled: {str(config.opencode_experimental).lower()}")
 
     run(["gh", "auth", "status"])
     messages.append("ok: gh auth status")

@@ -8,6 +8,7 @@ from agentic_pr.engine import get_engine, list_supported_engines
 from agentic_pr.engines.aider_engine import AiderEngine
 from agentic_pr.engines.base import EngineRequest
 from agentic_pr.engines.openhands_engine import OpenHandsEngine
+from agentic_pr.engines.opencode_engine import OpenCodeEngine
 
 
 def _make_config(**overrides) -> AgentConfig:
@@ -81,6 +82,14 @@ def _make_config(**overrides) -> AgentConfig:
         "openhands_extra_args": (),
         "openhands_use_json_output": False,
         "openhands_experimental": False,
+        "opencode_command": "opencode",
+        "opencode_timeout_seconds": 3600,
+        "opencode_extra_args": (),
+        "opencode_experimental": False,
+        "opencode_model": "",
+        "opencode_agent": "build",
+        "opencode_require_api_key": False,
+        "opencode_api_key_env": "NVIDIA_API_KEY",
     }
     defaults.update(overrides)
     return AgentConfig(**defaults)
@@ -88,7 +97,7 @@ def _make_config(**overrides) -> AgentConfig:
 
 class EngineTests(unittest.TestCase):
     def test_list_supported_engines(self) -> None:
-        self.assertEqual(list_supported_engines(), ["aider", "openhands"])
+        self.assertEqual(list_supported_engines(), ["aider", "openhands", "opencode"])
 
     def test_get_engine_returns_aider_engine(self) -> None:
         engine = get_engine(_make_config(engine="aider"))
@@ -107,12 +116,28 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(engine.command, "openhands")
         self.assertEqual(engine.extra_args, ("--workspace-write",))
 
+    def test_get_engine_returns_opencode_engine(self) -> None:
+        engine = get_engine(
+            _make_config(
+                engine="opencode",
+                opencode_experimental=True,
+                opencode_extra_args=("--verbose",),
+            )
+        )
+        self.assertIsInstance(engine, OpenCodeEngine)
+        self.assertEqual(engine.command, "opencode")
+        self.assertEqual(engine.extra_args, ("--verbose",))
+
     def test_get_engine_requires_openhands_experimental_flag(self) -> None:
         with self.assertRaisesRegex(Exception, "OPENHANDS_EXPERIMENTAL=true"):
             get_engine(_make_config(engine="openhands", openhands_experimental=False))
 
+    def test_get_engine_requires_opencode_experimental_flag(self) -> None:
+        with self.assertRaisesRegex(Exception, "OPENCODE_EXPERIMENTAL=true"):
+            get_engine(_make_config(engine="opencode", opencode_experimental=False))
+
     def test_get_engine_rejects_unknown_engine(self) -> None:
-        with self.assertRaisesRegex(Exception, "Supported engines: aider, openhands"):
+        with self.assertRaisesRegex(Exception, "Supported engines: aider, openhands, opencode"):
             get_engine(_make_config(engine="unknown"))
 
 

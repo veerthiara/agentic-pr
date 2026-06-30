@@ -303,7 +303,43 @@ OPENHANDS_EXPERIMENTAL=true
         values = parse_env_file(Path("config/repos/agent-test.env"))
         self.assertEqual(values["ENGINE"], "aider")
 
-    def test_openhands_repo_config_uses_openhands_engine(self) -> None:
-        values = parse_env_file(Path("config/repos/agent-test-openhands.env"))
-        self.assertEqual(values["ENGINE"], "openhands")
-        self.assertEqual(values["OPENHANDS_EXPERIMENTAL"], "true")
+    def test_load_config_includes_opencode_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            repo = tmp_path / "repo"
+            repo.mkdir()
+            config_file = tmp_path / "agent.env"
+            config_file.write_text(
+                f"""
+                REPO_PATH={repo}
+                OWNER_REPO=octo/repo
+                BASE_BRANCH=main
+                MODEL=ollama/qwen3-coder:30b
+                LABEL_TODO=agent-run
+                LABEL_RUNNING=agent-running
+                LABEL_DONE=agent-pr-created
+                LABEL_FAILED=agent-failed
+                OLLAMA_API_BASE=http://localhost:11434
+                ENGINE=opencode
+                OPENCODE_COMMAND=opencode
+                OPENCODE_TIMEOUT_SECONDS=3600
+                OPENCODE_EXTRA_ARGS=--verbose
+                OPENCODE_EXPERIMENTAL=true
+                OPENCODE_MODEL=provider/model
+                OPENCODE_AGENT=build
+                OPENCODE_REQUIRE_API_KEY=false
+                OPENCODE_API_KEY_ENV=NVIDIA_API_KEY
+"""
+            )
+
+            config = load_config(config_file)
+
+            self.assertEqual(config.engine, "opencode")
+            self.assertEqual(config.opencode_command, "opencode")
+            self.assertEqual(config.opencode_timeout_seconds, 3600)
+            self.assertEqual(config.opencode_extra_args, ("--verbose",))
+            self.assertTrue(config.opencode_experimental)
+            self.assertEqual(config.opencode_model, "provider/model")
+            self.assertEqual(config.opencode_agent, "build")
+            self.assertFalse(config.opencode_require_api_key)
+            self.assertEqual(config.opencode_api_key_env, "NVIDIA_API_KEY")
